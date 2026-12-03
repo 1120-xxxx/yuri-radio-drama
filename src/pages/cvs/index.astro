@@ -7,35 +7,47 @@ const cvs = await getAllCvs();
 ---
 
 <BaseLayout title="CV 索引 · 百合广播剧数据站">
-  <header class="mb-8">
-    <h1 class="text-3xl md:text-4xl font-bold mb-2">
-      <span class="bg-gradient-to-r from-accent-300 via-brand-300 to-gold-400 bg-clip-text text-transparent">CV 索引</span>
-    </h1>
-    <p class="text-text-muted">共收录 <span class="text-text-soft font-semibold">{cvs.length}</span> 位配音演员。</p>
+  <header class="page-head">
+    <div>
+      <h1 class="page-title"><em>CV</em> 索引</h1>
+      <p class="page-sub">共收录 <b>{cvs.length}</b> 位配音演员。支持姓名搜索，点击卡片查看参演作品。</p>
+    </div>
+    <div class="page-head-side">
+      <span class="pill accent">全收录</span>
+    </div>
   </header>
 
-  <!-- CV 搜索栏 -->
-  <section class="mb-8">
-    <CvSearch client:load cvs={cvs} />
-  </section>
+  <CvSearch client:load cvs={cvs} />
 
-  <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <section class="cv-grid">
     {cvs.map((cv) => (
-      <a href={`/cvs/${cv.id}/`} class="card hover:border-brand-500/40 hover:-translate-y-1 transition-all">
-        <div class="flex items-center gap-4">
+      <a href={`/cvs/${cv.id}/`} class="cv-card">
+        <div class="cv-avatar">
           {cv.avatar_url ? (
-            <img src={cv.avatar_url} alt={cv.name} class="w-14 h-14 rounded-2xl object-cover bg-gradient-to-br from-brand-400/20 to-accent-400/20" loading="lazy" />
+            <img src={cv.avatar_url} alt={cv.name} loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:999px" />
           ) : (
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-400 via-accent-400 to-cyanx-500 flex items-center justify-center text-2xl text-white font-bold shadow-lg shadow-brand-500/20">
-              {cv.name.slice(0, 1)}
-            </div>
+            cv.name.slice(0, 1)
           )}
-          <div class="flex-1 min-w-0">
-            <div class="font-semibold text-text truncate">{cv.name}</div>
-            {cv.bio && <p class="text-xs text-text-muted mt-1 line-clamp-2">{cv.bio}</p>}
-          </div>
         </div>
+        <div class="cv-name">{cv.name}</div>
+        {cv.bio && <div class="cv-sub">{cv.bio.slice(0, 28)}{cv.bio.length > 28 ? '…' : ''}</div>}
+        <span class="pill" style="margin-top:12px">查看详情 →</span>
       </a>
     ))}
   </section>
 </BaseLayout>
+
+<style>
+  .cv-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 8px;
+  }
+  @media (max-width: 1180px) {
+    .cv-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .cv-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

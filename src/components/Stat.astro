@@ -1,15 +1,15 @@
 ---
 const { label, value, hint, color = 'brand' } = Astro.props;
 const colors = {
-  brand: 'from-accent to-accent-end',
-  gold: 'from-gold to-accent',
-  cyan: 'from-cyan to-accent-end',
-  accent: 'from-accent-end to-accent',
+  brand: 'text-brand-500',
+  gold: 'text-gold-500',
+  cyan: 'text-accent-500',
+  accent: 'text-accent-500',
 };
 ---
 
-<div class="card hover:border-accent/40 transition-all">
+<div class="card hover:-translate-y-0.5 transition-all">
   <div class="text-xs text-text-muted mb-2 uppercase tracking-wide">{label}</div>
-  <div class={`text-3xl font-bold bg-gradient-to-r ${colors[color]} bg-clip-text text-transparent tabular-nums`}>{value}</div>
+  <div class={`text-3xl font-bold ${colors[color]} tabular-nums`}>{value}</div>
   {hint && <div class="text-xs text-text-faint mt-2">{hint}</div>}
 </div>

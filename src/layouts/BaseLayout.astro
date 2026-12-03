@@ -6,13 +6,23 @@ const {
   description = '聚合百合广播剧元数据，CV 信息，匿名评分与可视化榜单',
 } = Astro.props;
 const navItems = [
-  { href: '/', label: '首页' },
-  { href: '/rank/', label: '排行榜' },
-  { href: '/cv-universe/', label: 'CV 宇宙' },
-  { href: '/dramas/', label: '剧集库' },
-  { href: '/cvs/', label: 'CV 索引' },
+  { href: '/', label: '首页', icon: 'home' },
+  { href: '/rank/', label: '排行榜', icon: 'rank' },
+  { href: '/cv-universe/', label: 'CV 宇宙', icon: 'universe' },
+  { href: '/dramas/', label: '剧集库', icon: 'library' },
+  { href: '/cvs/', label: 'CV 索引', icon: 'cv' },
 ];
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href.replace(/\/$/, ''));
+
+const icons: Record<string, string> = {
+  home: 'M3 10.5 12 3l9 7.5M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5M9.5 21v-6h5v6',
+  rank: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  universe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18',
+  library: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  cv: 'M9 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM2.8 20c.6-3.4 3.1-5.2 6.2-5.2s5.6 1.8 6.2 5.2M16.5 5.2a3.2 3.2 0 0 1 0 5.9M18.2 14.6c2.1.5 3.4 2.2 3.8 4.6',
+};
 ---
 
 <!doctype html>
@@ -21,67 +31,42 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#1F2A38" />
+    <meta name="theme-color" content="#24221F" />
     <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <header class="sticky top-0 z-20 bg-bg-nav border-b border-border-soft shadow-lg">
-      <div class="container flex items-center justify-between h-16">
-        <a href="/" class="flex items-center gap-3 font-bold text-lg">
-          <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-gradient-to-br from-accent to-accent-end shadow-lg">
-            <span class="text-lg">🌸</span>
-          </span>
-          <span class="text-text-nav">
-            百合广播剧数据站
-          </span>
-        </a>
-        <nav class="hidden md:flex gap-1 items-center">
-          {navItems.map((item) => {
-            const active =
-              item.href === '/'
-                ? currentPath === '/'
-                : currentPath.startsWith(item.href.replace(/\/$/, ''));
-            return (
-              <a
-                href={item.href}
-                class={[
-                  'px-4 py-2 rounded-xl text-sm font-medium transition-all',
-                  active
-                    ? 'bg-gradient-to-r from-accent/30 to-accent-end/30 text-white border border-accent/40'
-                    : 'text-text-nav/80 hover:text-text-nav hover:bg-white/10',
-                ].join(' ')}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
-        <button
-          id="nav-toggle"
-          class="md:hidden p-2 rounded-xl hover:bg-white/10 transition-colors"
-          aria-label="展开菜单"
-        >
-          <span class="block w-5 h-0.5 bg-text-nav mb-1" />
-          <span class="block w-5 h-0.5 bg-text-nav mb-1" />
-          <span class="block w-5 h-0.5 bg-text-nav" />
-        </button>
-      </div>
-      <nav
-        id="mobile-nav"
-        class="md:hidden hidden border-t border-border-soft bg-bg-nav"
-      >
-        <ul class="container py-2 flex flex-col">
-          {navItems.map((item) => (
-            <li>
-              <a href={item.href} class="block py-2 text-text-nav/80 hover:text-text-nav hover:bg-white/10 transition-colors">
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+    <aside class="rail" aria-label="主导航">
+      <a href="/" class="rail-brand" aria-label="返回首页">
+        <span class="rail-mark">🌸</span>
+        <span class="rail-brand-text">百合广播剧数据站</span>
+      </a>
+      <nav class="rail-nav">
+        {navItems.map((item) => (
+          <a href={item.href} class:list={['rail-item', { active: isActive(item.href) }]} aria-label={item.label}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d={icons[item.icon]} />
+            </svg>
+            <span>{item.label}</span>
+          </a>
+        ))}
       </nav>
-    </header>
+      <div class="rail-foot">
+        <span class="rail-avatar">LY</span>
+        <span class="rail-user">匿名访客</span>
+      </div>
+    </aside>
+
+    <nav class="mobile-nav" aria-label="移动端导航">
+      {navItems.map((item) => (
+        <a href={item.href} class:list={['mobile-item', { active: isActive(item.href) }]}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d={icons[item.icon]} />
+          </svg>
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </nav>
 
     <main class="container py-10">
       <slot />
@@ -98,12 +83,6 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       </div>
     </footer>
 
-    <script is:inline>
-      document.getElementById('nav-toggle')?.addEventListener('click', () => {
-        const el = document.getElementById('mobile-nav');
-        if (el) el.classList.toggle('hidden');
-      });
-    </script>
     {import.meta.env.PROD && import.meta.env.VERCEL && (
       <script>
         import { inject } from '@vercel/analytics';
@@ -112,3 +91,201 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     )}
   </body>
 </html>
+
+<style>
+  .rail {
+    position: fixed;
+    left: 20px;
+    top: 20px;
+    bottom: 20px;
+    width: 80px;
+    padding: 16px 12px;
+    border-radius: 32px;
+    background: #24221F;
+    box-shadow: 0 30px 60px -28px rgba(32, 28, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+    z-index: 40;
+    transition: width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), padding 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .rail:hover {
+    width: 208px;
+  }
+
+  .rail-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .rail-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: linear-gradient(150deg, #FFF9F3, #FBE8DA);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  }
+
+  .rail-brand-text {
+    color: #FAF6F1;
+    font-size: 13.5px;
+    font-weight: 650;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .rail:hover .rail-brand-text {
+    opacity: 1;
+  }
+
+  .rail-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 16px;
+  }
+
+  .rail-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 46px;
+    padding: 0 12px;
+    border-radius: 999px;
+    color: #B3A99E;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .rail-item svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .rail-item span {
+    font-size: 13.5px;
+    font-weight: 550;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .rail:hover .rail-item span {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rail-item:hover {
+    background: rgba(245, 116, 60, 0.16);
+    color: #FAF6F1;
+  }
+
+  .rail-item.active {
+    background: linear-gradient(120deg, #FBF6F0, #F3EBE1);
+    color: #C4491F;
+    box-shadow: 0 8px 18px -12px rgba(32, 28, 24, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .rail-item.active:hover {
+    color: #C4491F;
+  }
+
+  .rail-item.active svg {
+    color: #F5743C;
+  }
+
+  .rail-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(245, 116, 60, 0.14);
+    flex-shrink: 0;
+  }
+
+  .rail-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: linear-gradient(150deg, #F9A179, #F5743C);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .rail-user {
+    font-size: 12px;
+    color: #FAF6F1;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .rail:hover .rail-user {
+    opacity: 1;
+  }
+
+  .mobile-nav {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    .rail {
+      display: none;
+    }
+
+    .mobile-nav {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      justify-content: space-around;
+      gap: 2px;
+      padding: 8px;
+      border-radius: 28px;
+      background: #24221F;
+      box-shadow: 0 20px 40px -18px rgba(32, 28, 24, 0.6);
+      z-index: 40;
+    }
+
+    .mobile-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 18px;
+      color: #B3A99E;
+      font-size: 10px;
+    }
+
+    .mobile-item svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .mobile-item.active {
+      background: #FAF6F1;
+      color: #C4491F;
+      font-weight: 650;
+    }
+  }
+</style>

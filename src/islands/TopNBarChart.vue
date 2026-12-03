@@ -19,11 +19,11 @@ let chart: echarts.ECharts | null = null;
 const safeItems = computed(() => Array.isArray(props.items) ? props.items : []);
 
 const variantGradients: Record<string, [string, string]> = {
-  brand: ['#ACEDFF', '#5D9FFF'],
-  accent: ['#6BBBFF', '#4A9EF0'],
-  cyan: ['#89BBFE', '#5D9FFF'],
-  gold: ['#FFD68A', '#FFC04E'],
-  emerald: ['#6BBBFF', '#5D9FFF'],
+  brand: ['#FBD9C8', '#F5743C'],
+  accent: ['#C9DDF0', '#7FA9D8'],
+  cyan: ['#DCEAF7', '#A9C8E8'],
+  gold: ['#FBE3D6', '#F5A57B'],
+  emerald: ['#C9DDF0', '#7FA9D8'],
 };
 
 function render() {
@@ -37,20 +37,20 @@ function render() {
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
-      backgroundColor: '#FFFFFF',
-      borderColor: '#89BBFE',
-      textStyle: { color: '#615D6C' },
+      backgroundColor: '#F9F5F0',
+      borderColor: '#E5DACD',
+      textStyle: { color: '#3C342E' },
       formatter: (p: any) => {
         const idx = p[0].dataIndex;
         const item = sorted[idx];
-        return `<span style="font-weight:600">${p[0].name}</span><br/>${p[0].value}${props.unit ?? ''}<br/><span style="color:#6F8AB7;font-size:11px">点击查看详情 →</span>`;
+        return `<span style="font-weight:600">${p[0].name}</span><br/>${p[0].value}${props.unit ?? ''}<br/><span style="color:#998D83;font-size:11px">点击查看详情 →</span>`;
       },
     },
     grid: { left: '3%', right: '8%', bottom: '8%', top: 10, containLabel: true },
     xAxis: {
       type: 'value',
       axisLabel: {
-        color: '#6F8AB7',
+        color: '#6A5F56',
         // 格式化：>=10000 显示为 x.xw，>=1000 显示为 xk
         formatter: (v: number) => {
           if (v >= 10000) {
@@ -69,7 +69,7 @@ function render() {
         hideOverlap: true,
         fontSize: 11,
       },
-      splitLine: { lineStyle: { color: '#ACEDFF' } },
+      splitLine: { lineStyle: { color: '#ECE4DA' } },
     },
     yAxis: {
       type: 'category',
@@ -77,10 +77,10 @@ function render() {
       axisLabel: {
         width: 180,
         overflow: 'truncate',
-        color: '#4A4658',
+        color: '#3C342E',
         fontSize: 12,
       },
-      axisLine: { lineStyle: { color: '#89BBFE' } },
+      axisLine: { lineStyle: { color: '#E5DACD' } },
       axisTick: { show: false },
       triggerEvent: true,
     },
@@ -98,7 +98,7 @@ function render() {
         },
         data: sorted.map((d) => d.value),
         emphasis: {
-          itemStyle: { shadowBlur: 12, shadowColor: 'rgba(244, 114, 182, 0.4)' },
+          itemStyle: { shadowBlur: 12, shadowColor: 'rgba(245, 116, 60, 0.32)' },
         },
       },
     ],

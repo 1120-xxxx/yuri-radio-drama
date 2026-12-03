@@ -46,6 +46,12 @@ const current = computed(() => {
   }
 });
 
+const maxValue = computed(() => {
+  const items = current.value.items;
+  if (!items.length) return 1;
+  return items.reduce((m, it) => Math.max(m, it.value), 0);
+});
+
 // 作者作品弹窗
 const modalAuthor = ref<Item | null>(null);
 function openAuthorWorks(item: Item) { modalAuthor.value = item; }
@@ -57,57 +63,57 @@ function fmtPlay(n?: number): string {
   return String(n);
 }
 
-// 排名样式
-function rankClass(idx: number): string {
-  if (idx === 0) return 'bg-gradient-to-br from-yellow-500/20 to-amber-500/10 border-yellow-500/40';
-  if (idx === 1) return 'bg-gradient-to-br from-slate-400/15 to-slate-300/10 border-slate-400/40';
-  if (idx === 2) return 'bg-gradient-to-br from-orange-700/15 to-amber-700/10 border-orange-700/40';
-  return 'bg-bg-darker border-border';
+function rowClass(idx: number): string {
+  if (idx === 0) return 'r1';
+  if (idx === 1) return 'r2';
+  if (idx === 2) return 'r3';
+  return '';
 }
-function rankBadge(idx: number): string {
-  if (idx === 0) return 'from-yellow-400 to-amber-500 text-black';
-  if (idx === 1) return 'from-slate-300 to-slate-400 text-black';
-  if (idx === 2) return 'from-orange-500 to-amber-700 text-white';
-  return 'from-accent/40 to-accent-end/40 text-text-soft';
+
+function unitLabel(): string {
+  switch (metric.value) {
+    case 'play': return '播放量';
+    case 'rating': return '评分';
+    case 'cv': return '参演数';
+    case 'author': return '改编数';
+    default: return '';
+  }
 }
 </script>
 
 <template>
   <div class="card">
-    <!-- Tab 切换 -->
-    <div class="flex flex-wrap gap-2 mb-6 pb-4 border-b border-border">
-      <button v-for="t in tabs" :key="t.key" @click="metric = t.key" :class="[
-        'px-4 py-2 rounded-xl text-sm font-medium transition-all',
-        metric === t.key
-          ? 'bg-gradient-to-r from-accent/30 to-accent-end/30 text-brand border border-accent/40 shadow-lg shadow-accent/10'
-          : 'bg-bg-darker text-text-muted border border-border hover:text-text-soft hover:border-accent/30',
-      ]">{{ t.label }}</button>
+    <!-- Segmented 切换 -->
+    <div class="segmented" style="margin-bottom:22px">
+      <button v-for="t in tabs" :key="t.key" @click="metric = t.key" :class="{ active: metric === t.key }">{{ t.label }}</button>
     </div>
 
-    <!-- 卡片列表 -->
-    <div v-if="current.items.length" class="space-y-2">
+    <div v-if="current.items.length" class="rank-list">
       <!-- 播放量榜 / 评分榜：广播剧卡片 -->
       <template v-if="current.kind === 'drama'">
         <a
           v-for="(item, idx) in current.items"
           :key="item.id"
           :href="`${current.prefix}${item.id}/`"
-          class="flex items-center gap-4 p-3 rounded-xl border transition-all hover:border-accent/40 hover:shadow-lg hover:shadow-accent/10 hover:-translate-y-0.5 group"
-          :class="rankClass(idx)"
+          class="rank-row"
+          :class="rowClass(idx)"
         >
-          <div class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm bg-gradient-to-br"
-            :class="rankBadge(idx)">
-            {{ idx + 1 }}
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="font-semibold text-text truncate group-hover:text-brand transition-colors">{{ item.title }}</div>
-            <div class="text-xs text-text-muted mt-0.5">
-              <span v-if="item.platform" class="px-1.5 py-0.5 rounded bg-bg-soft/60 border border-border/40">{{ item.platform }}</span>
+          <div class="rank-badge">{{ idx + 1 }}</div>
+          <div class="rank-main">
+            <div class="rank-title">{{ item.title }}</div>
+            <div class="rank-meta">
+              <span v-if="item.platform" class="pill" style="height:20px;font-size:10px">
+                {{ item.platform }}
+              </span>
+              <span v-if="current.kind === 'drama'">剧集</span>
             </div>
           </div>
-          <div class="text-right flex-shrink-0">
-            <div class="font-bold tabular-nums bg-gradient-to-r from-accent to-accent-end bg-clip-text text-transparent">{{ item.display }}</div>
-            <div class="text-[10px] text-text-faint mt-0.5">{{ metric === 'play' ? '播放量' : '评分' }}</div>
+          <div class="rank-right">
+            <div class="rank-num">{{ item.display }}</div>
+            <div class="rank-unit">{{ unitLabel() }}</div>
+            <div class="rank-meter">
+              <i :style="{ width: (item.value / maxValue * 100) + '%' }"></i>
+            </div>
           </div>
         </a>
       </template>
@@ -118,20 +124,22 @@ function rankBadge(idx: number): string {
           v-for="(item, idx) in current.items"
           :key="item.id"
           :href="`${current.prefix}${item.id}/`"
-          class="flex items-center gap-4 p-3 rounded-xl border transition-all hover:border-accent/40 hover:shadow-lg hover:shadow-accent/10 hover:-translate-y-0.5 group"
-          :class="rankClass(idx)"
+          class="rank-row"
+          :class="rowClass(idx)"
         >
-          <div class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm bg-gradient-to-br"
-            :class="rankBadge(idx)">
-            {{ idx + 1 }}
+          <div class="rank-badge">{{ idx + 1 }}</div>
+          <div class="rank-main">
+            <div class="rank-title">{{ item.title }}</div>
+            <div class="rank-meta">
+              <span>CV / 配音演员</span>
+            </div>
           </div>
-          <div class="flex-1 min-w-0">
-            <div class="font-semibold text-text truncate group-hover:text-brand transition-colors">{{ item.title }}</div>
-            <div class="text-xs text-text-faint mt-0.5">CV</div>
-          </div>
-          <div class="text-right flex-shrink-0">
-            <div class="font-bold tabular-nums bg-gradient-to-r from-accent to-accent-end bg-clip-text text-transparent">{{ item.display }}</div>
-            <div class="text-[10px] text-text-faint mt-0.5">参演数</div>
+          <div class="rank-right">
+            <div class="rank-num">{{ item.display }}</div>
+            <div class="rank-unit">{{ unitLabel() }}</div>
+            <div class="rank-meter">
+              <i :style="{ width: (item.value / maxValue * 100) + '%' }"></i>
+            </div>
           </div>
         </a>
       </template>
@@ -142,20 +150,23 @@ function rankBadge(idx: number): string {
           v-for="(item, idx) in current.items"
           :key="item.id"
           @click="openAuthorWorks(item)"
-          class="w-full flex items-center gap-4 p-3 rounded-xl border transition-all hover:border-accent/40 hover:shadow-lg hover:shadow-accent/10 hover:-translate-y-0.5 group text-left"
-          :class="rankClass(idx)"
+          class="rank-row"
+          :class="rowClass(idx)"
+          style="width:100%;text-align:left"
         >
-          <div class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm bg-gradient-to-br"
-            :class="rankBadge(idx)">
-            {{ idx + 1 }}
+          <div class="rank-badge">{{ idx + 1 }}</div>
+          <div class="rank-main">
+            <div class="rank-title">{{ item.title }}</div>
+            <div class="rank-meta">
+              <span>原作作者</span>
+            </div>
           </div>
-          <div class="flex-1 min-w-0">
-            <div class="font-semibold text-text truncate group-hover:text-brand transition-colors">{{ item.title }}</div>
-            <div class="text-xs text-text-faint mt-0.5">原作作者</div>
-          </div>
-          <div class="text-right flex-shrink-0">
-            <div class="font-bold tabular-nums bg-gradient-to-r from-accent to-accent-end bg-clip-text text-transparent">{{ item.display }}</div>
-            <div class="text-[10px] text-text-faint mt-0.5">改编数</div>
+          <div class="rank-right">
+            <div class="rank-num">{{ item.display }}</div>
+            <div class="rank-unit">{{ unitLabel() }}</div>
+            <div class="rank-meter">
+              <i :style="{ width: (item.value / maxValue * 100) + '%' }"></i>
+            </div>
           </div>
         </button>
       </template>
@@ -163,34 +174,38 @@ function rankBadge(idx: number): string {
 
     <p v-else class="text-sm text-text-muted mt-4">暂无数据。</p>
 
-    <!-- 作者作品弹窗：fixed 定位相对视口居中（与 CV 宇宙弹窗位置逻辑一致） -->
+    <!-- 作者作品弹窗 -->
     <div v-if="modalAuthor" class="fixed inset-0 z-50 flex items-center justify-center p-4" @click.self="closeAuthorWorks">
       <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="closeAuthorWorks"></div>
-      <div class="relative bg-bg-card border border-border rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] flex flex-col overflow-hidden">
-        <div class="flex items-center justify-between p-5 border-b border-border flex-shrink-0">
-          <div class="min-w-0 pr-8">
-            <h3 class="text-xl font-bold text-text">{{ modalAuthor.title }}</h3>
-            <p class="text-sm text-text-muted mt-1">原作作者 · 共 {{ modalAuthor.works?.length ?? 0 }} 部改编作品</p>
+      <div class="relative card" style="max-width:560px;width:100%;max-height:80vh;display:flex;flex-direction:column;padding:0">
+        <div style="padding:22px 26px;border-bottom:1px solid rgba(120,100,80,.12);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+          <div style="min-width:0">
+            <h3 style="margin:0;font-size:18px;font-weight:750;letter-spacing:-.02em;color:var(--color-text)">{{ modalAuthor.title }}</h3>
+            <p style="margin:4px 0 0;font-size:12px;color:var(--color-text-muted)">原作作者 · 共 {{ modalAuthor.works?.length ?? 0 }} 部改编作品</p>
           </div>
-          <button @click="closeAuthorWorks" class="flex-shrink-0 p-2 -mr-1 -mt-1 rounded-lg hover:bg-bg-darker text-text-muted hover:text-text transition-colors" aria-label="关闭">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          <button @click="closeAuthorWorks" style="padding:6px;border-radius:999px;background:var(--color-bg-darker);box-shadow:var(--shadow-inset);display:grid;place-items:center;color:var(--color-text-muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
-        <div class="flex-1 overflow-y-auto p-5 space-y-2">
+        <div style="flex:1;overflow-y:auto;padding:18px 26px;display:flex;flex-direction:column;gap:8px">
           <a
             v-for="w in modalAuthor.works"
             :key="w.id"
             :href="`/dramas/${w.id}/`"
-            class="flex items-center justify-between gap-3 p-3 rounded-xl bg-bg-darker border border-border hover:border-brand-500/40 hover:bg-bg-soft transition-all group"
+            class="rank-row"
+            style="padding:10px 12px"
           >
-            <div class="flex-1 min-w-0">
-              <div class="font-medium text-text truncate group-hover:text-brand-300 transition-colors">{{ w.title }}</div>
-              <div class="text-xs text-text-muted mt-0.5 flex items-center gap-2">
-                <span v-if="w.platform" class="px-1.5 py-0.5 rounded bg-bg-soft/60 border border-border/40">{{ w.platform }}</span>
+            <div class="rank-badge" style="width:32px;height:32px;font-size:11px;background:var(--color-bg-darker);color:var(--color-text-muted)">🎙️</div>
+            <div class="rank-main">
+              <div class="rank-title" style="font-size:13px">{{ w.title }}</div>
+              <div class="rank-meta">
+                <span v-if="w.platform" class="pill" style="height:18px;font-size:10px;padding:0 8px">{{ w.platform }}</span>
                 <span v-if="w.year">{{ w.year }}</span>
               </div>
             </div>
-            <div v-if="w.play_count" class="text-sm text-text-muted tabular-nums flex-shrink-0">{{ fmtPlay(w.play_count) }} 播放</div>
+            <div class="rank-right">
+              <div class="rank-num" style="font-size:13px;color:var(--color-text-muted)">{{ fmtPlay(w.play_count) }}</div>
+            </div>
           </a>
         </div>
       </div>
