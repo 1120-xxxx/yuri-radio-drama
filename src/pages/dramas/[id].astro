@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Badge from '../../components/Badge.astro';
 import RatingIsland from '../../islands/RatingIsland.vue';
 import { getAllDramas, getDramaById, getDramaRoles } from '../../lib/data';
 
@@ -21,111 +20,197 @@ const directors = roles.filter((r) => r.role_type === 'director');
 ---
 
 <BaseLayout title={`${drama.title} · 详情`}>
-  <nav class="text-sm text-text-muted mb-6 flex items-center gap-2">
-    <a href="/" class="hover:text-brand-300 transition-colors">首页</a>
-    <span class="text-text-faint">/</span>
-    <a href="/dramas/" class="hover:text-brand-300 transition-colors">剧集库</a>
-    <span class="text-text-faint">/</span>
-    <span class="text-text-soft">{drama.title}</span>
+  <!-- 面包屑 -->
+  <nav style="display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+    <a href="/" class="pill" style="text-decoration:none">🏠 首页</a>
+    <span style="color:var(--color-text-faint);font-size:12px">›</span>
+    <a href="/dramas/" class="pill" style="text-decoration:none">剧集库</a>
+    <span style="color:var(--color-text-faint);font-size:12px">›</span>
+    <span class="pill accent" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">🎙️ {drama.title}</span>
   </nav>
 
-  <section class="grid gap-6 md:grid-cols-[260px_1fr] mb-8">
-    <div class="card">
-      {drama.cover_url ? (
-        <img src={drama.cover_url} alt={drama.title} loading="lazy" referrerpolicy="no-referrer"
-          class="aspect-[3/4] w-full rounded-2xl object-cover border border-border bg-bg-darker" />
-      ) : (
-        <div class="aspect-[3/4] w-full rounded-2xl bg-gradient-to-br from-brand-500/20 via-accent-500/20 to-cyanx-500/20 flex items-center justify-center text-7xl border border-border">
-          🎙️
-        </div>
-      )}
+  <section class="detail-grid">
+    <!-- 左侧：封面卡 -->
+    <div class="card detail-cover-card">
+      <div class="detail-cover" :style="drama.cover_url ? `background:none` : undefined">
+        {drama.cover_url ? (
+          <img src={drama.cover_url} alt={drama.title} loading="lazy" referrerpolicy="no-referrer" class="art" style="object-fit:cover" />
+        ) : (
+          <>
+            <div class="art" style="display:grid;place-items:center;font-size:64px;opacity:.35">🎙️</div>
+          </>
+        )}
+        <span class="detail-cover-label">{drama.total_episodes} EP</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        {drama.original_work && <div style="font-size:12px;color:var(--color-text-muted)"><b style="color:var(--color-text-soft)">原作：</b>{drama.original_work}</div>}
+        {drama.studio && <div style="font-size:12px;color:var(--color-text-muted)"><b style="color:var(--color-text-soft)">制作：</b>{drama.studio}</div>}
+        {drama.source_url && <div style="font-size:12px;color:var(--color-text-muted);word-break:break-all"><b style="color:var(--color-text-soft)">来源：</b><a href={drama.source_url} target="_blank" rel="noopener" style="color:var(--color-brand);text-decoration:none">{drama.source_url}</a></div>}
+      </div>
     </div>
-    <div class="card">
-      <h1 class="text-2xl md:text-3xl font-bold mb-3 text-text">{drama.title}</h1>
-      <div class="flex flex-wrap gap-2 mb-5">
-        <Badge color="brand">{drama.platform}</Badge>
-        <Badge color="accent">{drama.year} 年</Badge>
-        <Badge color="cyan">共 {drama.total_episodes} 集</Badge>
-        {drama.is_completed && <Badge color="gold">已完结</Badge>}
-      </div>
-      <div class="grid grid-cols-3 gap-3 mb-5 py-4 rounded-2xl bg-bg-darker border border-border">
-        <div class="text-center">
-          <div class="text-xs text-text-muted mb-1">评分</div>
-          <div class="text-2xl font-bold bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent">{drama.rating_avg.toFixed(2)}</div>
+
+    <!-- 右侧：信息 + CV + 评分 -->
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div class="card">
+        <h1 class="detail-title">{drama.title}</h1>
+
+        <div class="detail-badges">
+          <span class="pill accent">{drama.platform}</span>
+          <span class="pill">{drama.year} 年</span>
+          <span class="pill">共 {drama.total_episodes} 集</span>
+          {drama.is_completed && <span class="pill accent" style="background:linear-gradient(120deg,rgba(107,169,111,.25),rgba(107,169,111,.08));color:#3D7A42">已完结</span>}
         </div>
-        <div class="text-center">
-          <div class="text-xs text-text-muted mb-1">评分人数</div>
-          <div class="text-2xl font-bold text-text-soft tabular-nums">{drama.rating_count}</div>
-        </div>
-        <div class="text-center">
-          <div class="text-xs text-text-muted mb-1">播放量</div>
-          <div class="text-2xl font-bold text-text-soft tabular-nums">{fmt(drama.play_count)}</div>
-        </div>
-      </div>
-      {drama.tags && drama.tags.length > 0 && (
-        <div class="mb-5 p-4 rounded-2xl bg-gradient-to-br from-bg-darker/80 to-bg-soft/40 border border-border/60">
-          <div class="text-xs text-text-muted mb-2">🏷️ 风格标签</div>
-          <div class="flex flex-wrap gap-2">
-            {drama.tags.map((t) => (
-              <span class="px-3 py-1 rounded-full text-xs bg-bg-darker text-text-soft border border-border">{t}</span>
-            ))}
+
+        <div class="detail-stats">
+          <div>
+            <div class="ds-label">评分</div>
+            <div class="ds-value hot">{drama.rating_avg.toFixed(2)}</div>
+          </div>
+          <div>
+            <div class="ds-label">评分人数</div>
+            <div class="ds-value">{drama.rating_count}</div>
+          </div>
+          <div>
+            <div class="ds-label">播放量</div>
+            <div class="ds-value">{fmt(drama.play_count)}</div>
           </div>
         </div>
+
+        {drama.description && <p class="detail-desc">{drama.description}</p>}
+
+        {drama.tags && drama.tags.length > 0 && (
+          <div class="tag-cloud" style="margin:0">
+            {drama.tags.map((t) => (
+              <span class="tag"># {t}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {roles.length > 0 && (
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom:16px">CV / 配音信息</h2>
+          {mainRoles.length > 0 && (
+            <div style="margin-bottom:20px">
+              <div class="divider-title">主役</div>
+              <div class="cv-chips">
+                {mainRoles.map((r) => (
+                  <a href={`/cvs/${r.cv_id}/`} class="cv-chip lead" style="text-decoration:none">
+                    <span class="chip-avatar">{(r.cv_name ?? r.cv_id).slice(0, 1)}</span>
+                    <span>{r.cv_name ?? r.cv_id}</span>
+                    {r.character_name && <span class="chip-role">· {r.character_name}</span>}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+          {supportRoles.length > 0 && (
+            <div style="margin-bottom:20px">
+              <div class="divider-title">协役</div>
+              <div class="cv-chips">
+                {supportRoles.map((r) => (
+                  <a href={`/cvs/${r.cv_id}/`} class="cv-chip" style="text-decoration:none">
+                    <span class="chip-avatar">{(r.cv_name ?? r.cv_id).slice(0, 1)}</span>
+                    <span>{r.cv_name ?? r.cv_id}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+          {directors.length > 0 && (
+            <div>
+              <div class="divider-title">配音导演</div>
+              <div class="cv-chips">
+                {directors.map((r) => (
+                  <a href={`/cvs/${r.cv_id}/`} class="cv-chip" style="text-decoration:none">
+                    <span class="chip-avatar">{(r.cv_name ?? r.cv_id).slice(0, 1)}</span>
+                    <span>{r.cv_name ?? r.cv_id}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       )}
-      {drama.description && <p class="text-sm text-text-soft leading-relaxed mb-5">{drama.description}</p>}}
-      <dl class="grid gap-2 text-sm">
-        {drama.original_work && <div class="flex gap-3"><dt class="w-20 text-text-muted flex-shrink-0">原作</dt><dd class="text-text-soft">{drama.original_work}</dd></div>}
-        {drama.studio && <div class="flex gap-3"><dt class="w-20 text-text-muted flex-shrink-0">制作方</dt><dd class="text-text-soft">{drama.studio}</dd></div>}
-        {drama.director && <div class="flex gap-3"><dt class="w-20 text-text-muted flex-shrink-0">配音导演</dt><dd class="text-text-soft">{drama.director}</dd></div>}
-        {drama.source_url && <div class="flex gap-3"><dt class="w-20 text-text-muted flex-shrink-0">来源</dt><dd><a href={drama.source_url} target="_blank" rel="noopener" class="text-brand-300 hover:text-brand-200 transition-colors">{drama.source_url}</a></dd></div>}
-      </dl>
+
+      <RatingIsland client:load dramaId={drama.id} dramaTitle={drama.title} fallbackAvg={drama.rating_avg} fallbackCount={drama.rating_count} />
     </div>
   </section>
-
-  {roles.length > 0 && (
-    <section class="card mb-6">
-      <h2 class="section-title">CV / 配音信息</h2>
-      {mainRoles.length > 0 && (
-        <div class="mb-5">
-          <h3 class="text-xs font-semibold text-text-muted mb-3 uppercase tracking-wide">主役</h3>
-          <ul class="flex flex-wrap gap-2">
-            {mainRoles.map((r) => (
-              <li>
-                <a href={`/cvs/${r.cv_id}/`} class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-brand-500/15 to-accent-500/15 border border-brand-500/30 text-brand-200 text-sm hover:from-brand-500/25 hover:to-accent-500/25 transition-all">
-                  <span class="font-semibold text-text-soft">{r.cv_name ?? r.cv_id}</span>
-                  {r.character_name && <span class="text-xs text-text-muted">· {r.character_name}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {supportRoles.length > 0 && (
-        <div class="mb-5">
-          <h3 class="text-xs font-semibold text-text-muted mb-3 uppercase tracking-wide">协役</h3>
-          <ul class="flex flex-wrap gap-2">
-            {supportRoles.map((r) => (
-              <li>
-                <a href={`/cvs/${r.cv_id}/`} class="inline-block px-4 py-2 rounded-xl bg-bg-darker border border-border text-text-soft text-sm hover:border-brand-500/30 transition-all">{r.cv_name ?? r.cv_id}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {directors.length > 0 && (
-        <div>
-          <h3 class="text-xs font-semibold text-text-muted mb-3 uppercase tracking-wide">配音导演</h3>
-          <ul class="flex flex-wrap gap-2">
-            {directors.map((r) => (
-              <li>
-                <a href={`/cvs/${r.cv_id}/`} class="inline-block px-4 py-2 rounded-xl bg-gradient-to-r from-accent-500/15 to-brand-500/15 border border-accent-500/30 text-accent-200 text-sm hover:from-accent-500/25 hover:to-brand-500/25 transition-all">{r.cv_name ?? r.cv_id}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
-  )}
-
-  <RatingIsland client:load dramaId={drama.id} dramaTitle={drama.title} fallbackAvg={drama.rating_avg} fallbackCount={drama.rating_count} />
 </BaseLayout>
+
+<style>
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .detail-cover-card {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: fit-content;
+  }
+  .detail-cover {
+    aspect-ratio: 3 / 4;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(155deg, #FCE7D8, #E5B295);
+    box-shadow: 0 18px 40px -24px rgba(168, 64, 108, .7);
+  }
+  .detail-cover::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(90% 55% at 22% 10%, rgba(255,255,255,.9), transparent 62%);
+  }
+  .detail-cover .art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .detail-cover-label {
+    position: absolute; left: 16px; bottom: 14px;
+    font-size: 38px; font-weight: 800; letter-spacing: -0.05em;
+    color: rgba(120, 44, 74, .28);
+    pointer-events: none;
+  }
+  .detail-title {
+    margin: 0;
+    font-size: clamp(26px, 2.6vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--color-text);
+  }
+  .detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 18px;
+  }
+  .detail-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 18px 0;
+    border-top: 1px solid var(--color-border-soft);
+    border-bottom: 1px solid var(--color-border-soft);
+  }
+  .detail-stats > div {
+    text-align: center;
+    position: relative;
+  }
+  .detail-stats > div + div::before {
+    content: ""; position: absolute; left: 0; top: 8px; bottom: 8px;
+    width: 1px; background: var(--color-border-soft);
+  }
+  .ds-label { font-size: 11px; color: var(--color-text-muted); margin-bottom: 7px; }
+  .ds-value {
+    font-size: 27px; font-weight: 800; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; color: var(--color-text);
+  }
+  .ds-value.hot { color: #C4491F; }
+  .detail-desc { font-size: 13px; line-height: 1.8; color: var(--color-text-soft); margin: 20px 0; }
+
+  @media (max-width: 1020px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .detail-cover-card { max-width: 280px; }
+  }
+</style>

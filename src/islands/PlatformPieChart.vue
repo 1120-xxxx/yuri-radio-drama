@@ -13,10 +13,10 @@ let chart: echarts.ECharts | null = null;
 const safeData = computed(() => (Array.isArray(props.data) ? props.data : []));
 
 const paletteMap: Record<string, [string, string]> = {
-  '猫耳FM': ['#ACEDFF', '#5D9FFF'],
-  '漫播': ['#6BBBFF', '#4A9EF0'],
-  '喜马拉雅': ['#FFD68A', '#FFC04E'],
-  'B站': ['#89BBFE', '#5D9FFF'],
+  '猫耳FM': ['#FBD9C8', '#F5743C'],
+  '漫播': ['#C9DDF0', '#7FA9D8'],
+  '喜马拉雅': ['#FBE3D6', '#F5A57B'],
+  'B站': ['#DCEAF7', '#A9C8E8'],
 };
 
 function render() {
@@ -28,20 +28,20 @@ function render() {
       { offset: 0, color: grad[0] },
       { offset: 1, color: grad[1] },
     ]);
-    return '#5D9FFF';
+    return '#F5743C';
   });
   chart.setOption({
     tooltip: {
       trigger: 'item',
-      backgroundColor: '#FFFFFF',
-      borderColor: '#89BBFE',
-      textStyle: { color: '#615D6C' },
+      backgroundColor: '#F9F5F0',
+      borderColor: '#E5DACD',
+      textStyle: { color: '#3C342E' },
       formatter: '{b}: {c} ({d}%)',
     },
     legend: {
       bottom: 0,
       icon: 'circle',
-      textStyle: { color: '#6F8AB7' },
+      textStyle: { color: '#6A5F56' },
       itemWidth: 10,
       itemHeight: 10,
     },
@@ -54,24 +54,24 @@ function render() {
         avoidLabelOverlap: true,
         itemStyle: {
           borderRadius: 8,
-          borderColor: '#FFFFFF',
-          borderWidth: 3,
+          borderColor: '#F9F5F0',
+          borderWidth: 4,
         },
         label: {
           show: true,
-          color: '#4A4658',
+          color: '#3C342E',
           fontSize: 13,
           formatter: '{b}\n{d}%',
         },
         labelLine: {
-          lineStyle: { color: '#9BAECF' },
+          lineStyle: { color: '#BFB4A8' },
         },
         emphasis: {
           scale: true,
           scaleSize: 6,
           itemStyle: {
             shadowBlur: 20,
-            shadowColor: 'rgba(93, 159, 255, 0.3)',
+            shadowColor: 'rgba(245, 116, 60, 0.28)',
           },
         },
         data: safeData.value,

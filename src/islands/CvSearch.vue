@@ -24,59 +24,43 @@ const results = computed(() => {
 </script>
 
 <template>
-  <div class="card">
-    <div class="relative">
-      <input
-        v-model="query"
-        type="text"
-        placeholder="输入 CV 名字进行模糊搜索..."
-        class="w-full px-4 py-3 pl-12 rounded-xl bg-bg-darker border border-border text-text placeholder:text-text-muted focus:outline-none focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/20 transition-all"
-      />
-      <svg
-        class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-        />
-      </svg>
+  <div>
+    <div class="search-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input v-model="query" type="text" placeholder="输入 CV 名字进行模糊搜索..." />
+      <button v-if="query" class="icon-btn accent" @click="query = ''" title="清除">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
 
     <!-- 搜索结果 -->
-    <div v-if="results.length" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <a
-        v-for="cv in results"
-        :key="cv.id"
-        :href="`/cvs/${cv.id}/`"
-        class="flex items-center gap-3 p-3 rounded-xl bg-bg-darker border border-border hover:border-brand-500/40 hover:-translate-y-0.5 transition-all"
-      >
-        <img
-          v-if="cv.avatar_url"
-          :src="cv.avatar_url"
-          :alt="cv.name"
-          class="w-10 h-10 rounded-xl object-cover bg-gradient-to-br from-brand-400/20 to-accent-400/20"
-          loading="lazy"
-        />
-        <div
-          v-else
-          class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 via-accent-400 to-cyanx-500 flex items-center justify-center text-lg text-white font-bold shadow-lg shadow-brand-500/20"
-        >
-          {{ cv.name.slice(0, 1) }}
+    <div v-if="results.length" class="cv-grid" style="margin-bottom:22px">
+      <a v-for="cv in results" :key="cv.id" :href="`/cvs/${cv.id}/`" class="cv-card">
+        <div class="cv-avatar">
+          <img v-if="cv.avatar_url" :src="cv.avatar_url" :alt="cv.name" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:999px" />
+          <template v-else>{{ cv.name.slice(0, 1) }}</template>
         </div>
-        <div class="flex-1 min-w-0">
-          <div class="font-medium text-text-soft truncate">{{ cv.name }}</div>
-          <div v-if="cv.bio" class="text-xs text-text-muted truncate">{{ cv.bio }}</div>
-        </div>
+        <div class="cv-name">{{ cv.name }}</div>
+        <div v-if="cv.bio" class="cv-sub">{{ cv.bio.slice(0, 24) }}{{ cv.bio.length > 24 ? '…' : '' }}</div>
       </a>
     </div>
 
-    <p v-else-if="query.trim()" class="mt-4 text-sm text-text-muted">
+    <p v-else-if="query.trim()" style="text-align:center;padding:32px;font-size:13px;color:var(--color-text-muted);border-radius:20px;background:var(--color-bg-card);box-shadow:var(--shadow-card)">
       未找到匹配的 CV，请尝试其他关键词。
     </p>
   </div>
 </template>
+
+<style scoped>
+  .cv-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 1180px) {
+    .cv-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .cv-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

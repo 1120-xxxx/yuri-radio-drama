@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Badge from '../../components/Badge.astro';
 import { getAllCvs, getCvById, getCvRoles, getDramaById } from '../../lib/data';
 
 export async function getStaticPaths() {
@@ -36,79 +35,167 @@ function fmt(n: number) { return n >= 10000 ? `${(n / 10000).toFixed(1)} 万` : 
 ---
 
 <BaseLayout title={`${cv.name} · CV 详情`}>
-  <nav class="text-sm text-text-muted mb-6 flex items-center gap-2">
-    <a href="/" class="hover:text-brand-300 transition-colors">首页</a>
-    <span class="text-text-faint">/</span>
-    <a href="/cvs/" class="hover:text-brand-300 transition-colors">CV 索引</a>
-    <span class="text-text-faint">/</span>
-    <span class="text-text-soft">{cv.name}</span>
+  <!-- 面包屑 -->
+  <nav style="display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+    <a href="/" class="pill" style="text-decoration:none">🏠 首页</a>
+    <span style="color:var(--color-text-faint);font-size:12px">›</span>
+    <a href="/cvs/" class="pill" style="text-decoration:none">CV 索引</a>
+    <span style="color:var(--color-text-faint);font-size:12px">›</span>
+    <span class="pill accent" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">🎙️ {cv.name}</span>
   </nav>
 
-  <section class="grid gap-6 md:grid-cols-[260px_1fr] mb-6">
-    <div class="card text-center">
-      {cv.avatar_url ? (
-        <img src={cv.avatar_url} alt={cv.name} class="w-24 h-24 mx-auto rounded-full object-cover bg-gradient-to-br from-brand-400/20 to-accent-400/20 mb-4 shadow-xl shadow-brand-500/20" />
-      ) : (
-        <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-brand-400 via-accent-400 to-cyanx-500 flex items-center justify-center text-4xl text-white font-bold mb-4 shadow-xl shadow-brand-500/20">
-          {cv.name.slice(0, 1)}
+  <section class="cv-detail-grid">
+    <!-- 左：profile card -->
+    <div class="card profile">
+      <div class="cv-avatar">
+        {cv.avatar_url ? (
+          <img src={cv.avatar_url} alt={cv.name} style="width:100%;height:100%;object-fit:cover;border-radius:999px" />
+        ) : (
+          cv.name.slice(0, 1)
+        )}
+      </div>
+      <h2>{cv.name}</h2>
+      {cv.bio && <p>{cv.bio}</p>}
+
+      <div class="profile-stats">
+        <div>
+          <b class="hot">{withTitles.length}</b>
+          <small>总参演</small>
         </div>
-      )}
-      <h1 class="text-xl font-bold text-text">{cv.name}</h1>
-      {cv.bio && <p class="text-sm text-text-muted mt-2">{cv.bio}</p>}
-      <div class="grid grid-cols-4 gap-2 mt-5 pt-5 border-t border-border">
-        <div><div class="text-xs text-text-muted">总参演</div><div class="text-lg font-bold bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent">{withTitles.length}</div></div>
-        <div><div class="text-xs text-text-muted">主役</div><div class="text-lg font-bold bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent">{mainList.length}</div></div>
-        <div><div class="text-xs text-text-muted">协役</div><div class="text-lg font-bold text-text-soft">{supportList.length}</div></div>
-        <div><div class="text-xs text-text-muted">导演</div><div class="text-lg font-bold bg-gradient-to-r from-accent-400 to-cyanx-400 bg-clip-text text-transparent">{directorList.length}</div></div>
+        <div>
+          <b class="hot">{mainList.length}</b>
+          <small>主役</small>
+        </div>
+        <div>
+          <b>{supportList.length}</b>
+          <small>协役</small>
+        </div>
+        <div>
+          <b>{directorList.length}</b>
+          <small>配音导演</small>
+        </div>
       </div>
     </div>
 
+    <!-- 右：works -->
     <div class="card">
-      <h2 class="section-title">参演作品</h2>
+      <h2 class="card-title" style="margin-bottom:16px">参演作品</h2>
+
       {mainList.length > 0 && (
-        <div class="mb-6">
-          <h3 class="text-xs font-semibold text-text-muted mb-3 uppercase tracking-wide">主役作品</h3>
-          <ul class="space-y-1">
+        <div>
+          <div class="divider-title">主役作品</div>
+          <div class="work-list">
             {mainList.map((r) => (
-              <li class="py-3 flex items-center gap-3 border-b border-border last:border-0 hover:bg-bg-darker hover:border-brand-500/20 rounded-xl px-3 -mx-3 transition-all">
-                <a href={`/dramas/${r.drama_id}/`} class="flex-1 font-medium text-text-soft hover:text-brand-300 transition-colors truncate">{r.title}</a>
-                {r.character_name && <span class="text-xs text-text-muted">{r.character_name}</span>}
-                <Badge color="gray">{r.platform}</Badge>
-                <span class="text-sm text-text-muted tabular-nums">{fmt(r.play_count)}</span>
-                <span class="text-sm font-semibold tabular-nums bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent">★ {r.rating_avg.toFixed(2)}</span>
-              </li>
+              <a href={`/dramas/${r.drama_id}/`} class="work-row" style="text-decoration:none">
+                <div class="work-title">{r.title}</div>
+                <span v-if="r.character_name" class="work-char">{r.character_name}</span>
+                <span class="pill" style="height:20px;font-size:10px;padding:0 8px">{r.platform}</span>
+                <span class="work-plays">{fmt(r.play_count)}</span>
+                <span class="work-score">★ {r.rating_avg.toFixed(2)}</span>
+              </a>
             ))}
-          </ul>
+          </div>
         </div>
       )}
+
       {supportList.length > 0 && (
-        <div class="mb-6">
-          <h3 class="text-xs font-semibold text-text-muted mb-3 uppercase tracking-wide">协役作品</h3>
-          <ul class="space-y-1">
+        <div>
+          <div class="divider-title">协役作品</div>
+          <div class="work-list">
             {supportList.map((r) => (
-              <li class="py-2 flex items-center gap-3 border-b border-border last:border-0 text-sm">
-                <a href={`/dramas/${r.drama_id}/`} class="flex-1 text-text-soft hover:text-brand-300 transition-colors truncate">{r.title}</a>
-                <span class="text-xs text-text-muted">{r.character_name ?? ''}</span>
-                <span class="text-xs text-text-muted tabular-nums">{fmt(r.play_count)}</span>
-              </li>
+              <a href={`/dramas/${r.drama_id}/`} class="work-row" style="text-decoration:none">
+                <div class="work-title">{r.title}</div>
+                <span v-if="r.character_name" class="work-char">{r.character_name}</span>
+                <span class="work-plays">{fmt(r.play_count)}</span>
+              </a>
             ))}
-          </ul>
+          </div>
         </div>
       )}
+
       {directorList.length > 0 && (
         <div>
-          <h3 class="text-xs font-semibold text-text-muted mb-3 uppercase tracking-wide">配音导演作品</h3>
-          <ul class="space-y-1">
+          <div class="divider-title">配音导演</div>
+          <div class="work-list">
             {directorList.map((r) => (
-              <li class="py-2 flex items-center gap-3 border-b border-border last:border-0 text-sm">
-                <a href={`/dramas/${r.drama_id}/`} class="flex-1 text-text-soft hover:text-brand-300 transition-colors truncate">{r.title}</a>
-                <span class="text-xs text-text-muted tabular-nums">{fmt(r.play_count)}</span>
-              </li>
+              <a href={`/dramas/${r.drama_id}/`} class="work-row" style="text-decoration:none">
+                <div class="work-title">{r.title}</div>
+                <span class="work-plays">{fmt(r.play_count)}</span>
+              </a>
             ))}
-          </ul>
+          </div>
         </div>
       )}
-      {withTitles.length === 0 && <p class="text-sm text-text-muted">暂无相关作品信息。</p>}
+
+      {withTitles.length === 0 && <p style="font-size:13px;color:var(--color-text-muted);padding:24px;text-align:center">暂无相关作品信息。</p>}
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .cv-detail-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+  }
+  .profile { text-align: center; }
+  .profile .cv-avatar {
+    width: 88px; height: 88px; font-size: 30px; margin: 0 auto 16px;
+    background: linear-gradient(150deg, var(--color-brand-soft), var(--color-brand));
+    color: #fff;
+    box-shadow: 0 16px 34px -14px rgba(245,116,60,.9), 0 0 26px rgba(245,116,60,.2);
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+  }
+  .profile h2 { margin: 0; font-size: 22px; font-weight: 750; letter-spacing: -0.03em; color: var(--color-text); }
+  .profile p { margin: 10px 0 0; font-size: 12.5px; color: var(--color-text-muted); line-height: 1.75; }
+
+  .profile-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+    margin-top: 20px; border-radius: 18px; overflow: hidden;
+    background: var(--color-border-soft);
+  }
+  .profile-stats > div { background: var(--color-bg-card); padding: 16px 10px; }
+  .profile-stats b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-text); }
+  .profile-stats b.hot { color: #C4491F; }
+  .profile-stats small { font-size: 11px; color: var(--color-text-muted); }
+
+  .divider-title {
+    display: flex; align-items: center; gap: 10px;
+    margin: 22px 0 12px;
+    font-size: 11px; font-weight: 650; letter-spacing: .1em;
+    color: #A98496; text-transform: uppercase;
+  }
+  .divider-title::after {
+    content: ""; flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(245,116,60,.28), rgba(127,169,216,.14));
+  }
+
+  .work-list { display: flex; flex-direction: column; gap: 4px; }
+  .work-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    transition: all .2s;
+    border: 1px solid transparent;
+  }
+  .work-row:hover {
+    background: rgba(255,252,254,.9);
+    border-color: rgba(255,255,255,.95);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px -20px rgba(168,64,108,.45);
+  }
+  .work-title { font-size: 13px; font-weight: 550; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .work-char { font-size: 11px; color: var(--color-text-muted); }
+  .work-plays { font-size: 11.5px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; min-width: 58px; text-align: right; }
+  .work-score { font-size: 12px; font-weight: 700; color: #C4491F; font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+
+  @media (max-width: 1020px) {
+    .cv-detail-grid { grid-template-columns: 1fr; }
+  }
+</style>

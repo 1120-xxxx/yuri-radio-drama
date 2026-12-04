@@ -7,11 +7,15 @@ const collaborations = await getCvCollaborations(2);
 ---
 
 <BaseLayout title="CV 宇宙 · 百合广播剧数据站">
-  <header class="mb-8">
-    <h1 class="text-3xl md:text-4xl font-bold mb-2">
-      <span class="bg-gradient-to-r from-accent via-accent-end to-cyan bg-clip-text text-transparent">CV 宇宙</span>
-    </h1>
-    <p class="text-text-muted">探索CV之间的合作关系网络，发现高频合作CP。数据基于已收录的剧集CV关联自动计算。</p>
+  <header class="page-head">
+    <div>
+      <h1 class="page-title"><em>CV</em> 宇宙</h1>
+      <p class="page-sub">探索 CV 之间的合作关系网络，发现高频合作 CP。数据基于已收录剧集的主役关联自动计算。</p>
+    </div>
+    <div class="page-head-side">
+      <span class="pill accent">实时</span>
+      <span class="pill">共 {collaborations.length} 对</span>
+    </div>
   </header>
 
   <CvUniverse client:load collaborations={collaborations} />

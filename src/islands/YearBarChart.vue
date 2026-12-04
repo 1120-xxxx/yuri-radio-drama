@@ -13,10 +13,10 @@ let chart: echarts.ECharts | null = null;
 const safeData = computed(() => (Array.isArray(props.data) ? props.data : []));
 
 const gradients: [string, string][] = [
-  ['#ACEDFF', '#5D9FFF'],
-  ['#6BBBFF', '#4A9EF0'],
-  ['#FFD68A', '#FFC04E'],
-  ['#89BBFE', '#5D9FFF'],
+  ['#FBD9C8', '#F5743C'],
+  ['#C9DDF0', '#7FA9D8'],
+  ['#FBE3D6', '#F5A57B'],
+  ['#DCEAF7', '#A9C8E8'],
 ];
 
 function render() {
@@ -26,22 +26,22 @@ function render() {
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
-      backgroundColor: '#FFFFFF',
-      borderColor: '#89BBFE',
-      textStyle: { color: '#615D6C' },
+      backgroundColor: '#F9F5F0',
+      borderColor: '#E5DACD',
+      textStyle: { color: '#3C342E' },
     },
     grid: { left: '3%', right: '4%', bottom: '3%', top: 30, containLabel: true },
     xAxis: {
       type: 'category',
       data: safeData.value.map((d) => d.name),
-      axisLabel: { color: '#6F8AB7', interval: 0 },
-      axisLine: { lineStyle: { color: '#89BBFE' } },
+      axisLabel: { color: '#6A5F56', interval: 0 },
+      axisLine: { lineStyle: { color: '#E5DACD' } },
       axisTick: { show: false },
     },
     yAxis: {
       type: 'value',
-      axisLabel: { color: '#6F8AB7' },
-      splitLine: { lineStyle: { color: '#ACEDFF' } },
+      axisLabel: { color: '#6A5F56' },
+      splitLine: { lineStyle: { color: '#ECE4DA' } },
     },
     series: [
       {
@@ -61,7 +61,7 @@ function render() {
         },
         data: safeData.value.map((d) => d.value),
         emphasis: {
-          itemStyle: { shadowBlur: 15, shadowColor: 'rgba(244, 114, 182, 0.4)' },
+          itemStyle: { shadowBlur: 15, shadowColor: 'rgba(245, 116, 60, 0.32)' },
         },
       },
     ],
