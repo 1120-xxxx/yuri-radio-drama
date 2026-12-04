@@ -37,8 +37,10 @@ const results = computed(() => {
     <div v-if="results.length" class="cv-grid" style="margin-bottom:22px">
       <a v-for="cv in results" :key="cv.id" :href="`/cvs/${cv.id}/`" class="cv-card">
         <div class="cv-avatar">
-          <img v-if="cv.avatar_url" :src="cv.avatar_url" :alt="cv.name" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:999px" />
-          <template v-else>{{ cv.name.slice(0, 1) }}</template>
+          <img v-if="cv.avatar_url" :src="cv.avatar_url" :alt="cv.name" loading="lazy" referrerpolicy="no-referrer"
+               @error="e => ((e.target as HTMLImageElement).style.display = 'none')"
+               style="width:100%;height:100%;object-fit:cover;border-radius:999px" />
+          <span v-else class="cv-avatar-fallback">{{ cv.name.slice(0, 1) }}</span>
         </div>
         <div class="cv-name">{{ cv.name }}</div>
         <div v-if="cv.bio" class="cv-sub">{{ cv.bio.slice(0, 24) }}{{ cv.bio.length > 24 ? '…' : '' }}</div>

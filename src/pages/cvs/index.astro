@@ -24,9 +24,11 @@ const cvs = await getAllCvs();
       <a href={`/cvs/${cv.id}/`} class="cv-card">
         <div class="cv-avatar">
           {cv.avatar_url ? (
-            <img src={cv.avatar_url} alt={cv.name} loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:999px" />
+            <img src={cv.avatar_url} alt={cv.name} loading="lazy" referrerpolicy="no-referrer"
+                 onerror="this.style.display='none'"
+                 style="width:100%;height:100%;object-fit:cover;border-radius:999px" />
           ) : (
-            cv.name.slice(0, 1)
+            <span class="cv-avatar-fallback">{cv.name.slice(0, 1)}</span>
           )}
         </div>
         <div class="cv-name">{cv.name}</div>

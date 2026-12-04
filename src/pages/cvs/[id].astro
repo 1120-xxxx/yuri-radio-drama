@@ -49,9 +49,11 @@ function fmt(n: number) { return n >= 10000 ? `${(n / 10000).toFixed(1)} 万` : 
     <div class="card profile">
       <div class="cv-avatar">
         {cv.avatar_url ? (
-          <img src={cv.avatar_url} alt={cv.name} style="width:100%;height:100%;object-fit:cover;border-radius:999px" />
+          <img src={cv.avatar_url} alt={cv.name} referrerpolicy="no-referrer"
+               onerror="this.style.display='none'"
+               style="width:100%;height:100%;object-fit:cover;border-radius:999px" />
         ) : (
-          cv.name.slice(0, 1)
+          <span class="cv-avatar-fallback">{cv.name.slice(0, 1)}</span>
         )}
       </div>
       <h2>{cv.name}</h2>

@@ -383,7 +383,9 @@ textarea::placeholder {
   display: grid; place-items: center;
   font-size: 22px; font-weight: 700;
   box-shadow: 0 10px 22px -10px rgba(245,116,60,.7);
+  overflow: hidden;
 }
+.cv-avatar-fallback { line-height: 1; }
 .cv-name { font-size: 14.5px; font-weight: 650; color: var(--color-text); margin-top: 2px; }
 .cv-sub { font-size: 11.5px; color: var(--color-text-muted); }
 
