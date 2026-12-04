@@ -1,6 +1,6 @@
 # 百合广播剧数据可视化平台
 
-Astro SSG + Supabase Serverless + Vue 3 岛屿组件 + ECharts 可视化。全静态站点，匿名评分评论，零运维成本。
+Astro SSG + Supabase Serverless + Vue 3 岛屿组件 + ECharts 可视化。
 
 ## 功能模块
 
