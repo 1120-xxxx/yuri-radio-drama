@@ -83,7 +83,7 @@ export default defineConfig({
       },
     }),
   ],
-  site: 'https://yuri-radio-drama.vercel.app',
+  site: 'https://yuri-radio-drama.pages.dev',
   build: {
     inlineStylesheets: 'auto',
   },
