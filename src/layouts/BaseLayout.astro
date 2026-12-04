@@ -2,9 +2,11 @@
 import '@unocss/reset/tailwind.css';
 import '../styles/global.css';
 const {
-  title = '百合广播剧数据可视化平台',
-  description = '聚合百合广播剧元数据，CV 信息，匿名评分与可视化榜单',
+  title = '百合广播剧数据站',
+  description = '聚合百合广播剧元数据、CV 信息、匿名评分与可视化榜单',
 } = Astro.props;
+const siteName = '百合广播剧数据站';
+const ogUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : Astro.url.href;
 const navItems = [
   { href: '/', label: '首页', icon: 'home' },
   { href: '/rank/', label: '排行榜', icon: 'rank' },
@@ -34,6 +36,19 @@ const icons: Record<string, string> = {
     <meta name="theme-color" content="#24221F" />
     <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={ogUrl} />
+    <meta property="og:locale" content="zh_CN" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
   </head>
   <body>
     <aside class="rail" aria-label="主导航">
